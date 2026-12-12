@@ -162,8 +162,9 @@ const updateEvent = async (req, res) => {
       req.params.id,
       { $set: updates },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true
+       
       }
     );
 

@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
 
+// Book tickets
 const bookTickets = async (req, res) => {
   const session = await mongoose.startSession();
 
@@ -11,7 +12,9 @@ const bookTickets = async (req, res) => {
     const tickets = req.body.tickets;
 
     if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ message: "Invalid event ID" });
+      return res.status(400).json({
+        message: "Invalid event ID"
+      });
     }
 
     if (!Number.isInteger(tickets) || tickets < 1) {
@@ -33,7 +36,7 @@ const bookTickets = async (req, res) => {
           $inc: { availableSeats: -tickets }
         },
         {
-          new: true,
+          returnDocument: "after",
           session
         }
       );
@@ -42,7 +45,10 @@ const bookTickets = async (req, res) => {
         const existingEvent = await Event.findById(id).session(session);
 
         if (!existingEvent) {
-          result = { status: 404, message: "Event not found" };
+          result = {
+            status: 404,
+            message: "Event not found"
+          };
         } else if (existingEvent.dateTime <= new Date()) {
           result = {
             status: 400,
@@ -79,6 +85,7 @@ const bookTickets = async (req, res) => {
     });
 
     return res.status(result.status).json(result);
+
   } catch (error) {
     return res.status(500).json({
       message: "Booking failed",
@@ -89,6 +96,7 @@ const bookTickets = async (req, res) => {
   }
 };
 
+// Get logged-in user's bookings
 const getMyBookings = async (req, res) => {
   try {
     const bookings = await Booking.find({
@@ -101,6 +109,7 @@ const getMyBookings = async (req, res) => {
       count: bookings.length,
       bookings
     });
+
   } catch (error) {
     return res.status(500).json({
       message: "Failed to fetch bookings",
@@ -109,6 +118,7 @@ const getMyBookings = async (req, res) => {
   }
 };
 
+// Cancel booking
 const cancelBooking = async (req, res) => {
   const session = await mongoose.startSession();
 
@@ -116,7 +126,9 @@ const cancelBooking = async (req, res) => {
     const { id } = req.params;
 
     if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ message: "Invalid booking ID" });
+      return res.status(400).json({
+        message: "Invalid booking ID"
+      });
     }
 
     let result = null;
@@ -128,7 +140,10 @@ const cancelBooking = async (req, res) => {
       }).session(session);
 
       if (!booking) {
-        result = { status: 404, message: "Booking not found" };
+        result = {
+          status: 404,
+          message: "Booking not found"
+        };
         return;
       }
 
@@ -143,7 +158,10 @@ const cancelBooking = async (req, res) => {
       const event = await Event.findById(booking.event).session(session);
 
       if (!event) {
-        result = { status: 404, message: "Associated event not found" };
+        result = {
+          status: 404,
+          message: "Associated event not found"
+        };
         return;
       }
 
@@ -165,7 +183,7 @@ const cancelBooking = async (req, res) => {
           $set: { status: "CANCELLED" }
         },
         {
-          new: true,
+          returnDocument: "after",
           session
         }
       );
@@ -194,6 +212,7 @@ const cancelBooking = async (req, res) => {
     });
 
     return res.status(result.status).json(result);
+
   } catch (error) {
     return res.status(500).json({
       message: "Cancellation failed",
@@ -204,13 +223,16 @@ const cancelBooking = async (req, res) => {
   }
 };
 
+// Admin adds seats to an event
 const addSeats = async (req, res) => {
   try {
     const { id } = req.params;
     const seats = req.body.seats;
 
     if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ message: "Invalid event ID" });
+      return res.status(400).json({
+        message: "Invalid event ID"
+      });
     }
 
     if (!Number.isInteger(seats) || seats < 1) {
@@ -228,7 +250,7 @@ const addSeats = async (req, res) => {
         $inc: { availableSeats: seats }
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true
       }
     );
@@ -237,7 +259,9 @@ const addSeats = async (req, res) => {
       const existingEvent = await Event.findById(id);
 
       if (!existingEvent) {
-        return res.status(404).json({ message: "Event not found" });
+        return res.status(404).json({
+          message: "Event not found"
+        });
       }
 
       return res.status(400).json({
@@ -249,6 +273,7 @@ const addSeats = async (req, res) => {
       message: "Seats added successfully",
       event
     });
+
   } catch (error) {
     return res.status(500).json({
       message: "Failed to add seats",
