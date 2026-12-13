@@ -144,7 +144,7 @@ Vite will display the frontend development URL, usually:
 
 ## API Endpoints
 
-Base URL: `http://localhost:5000/api`
+Base URL: `http://localhost:5550/api`
 
 ### Authentication
 
